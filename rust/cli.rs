@@ -67,6 +67,9 @@ enum Cmd {
     },
     /// Explore simulated markets and switch to an enabled Market Insights watch
     Demo(crate::demo::Options),
+    /// Launch desktop Mo to control local research and open the dashboard
+    #[cfg(analyst_host)]
+    Mo(crate::mo::Options),
     /// Check the local analyst installation and explain how to fix problems
     ///
     /// Queries gateway status and, when needed, the selected local endpoint's
@@ -251,9 +254,9 @@ impl Collection {
 #[cfg(analyst_host)]
 pub fn run() -> Result<()> {
     let command = Analyst::parse();
-    // Demo assets are embedded. Skip installation lookup and bundle extraction.
-    if let Analyst::Shared(demo @ Cmd::Demo(_)) = command {
-        return shared(demo);
+    // Mo needs the installed model catalog when starting research.
+    if let Analyst::Shared(embedded @ Cmd::Demo(_)) = command {
+        return shared(embedded);
     }
     let _resources = crate::live::is_installed()
         .then(crate::bundle::unpack)
@@ -284,6 +287,8 @@ fn shared(command: Cmd) -> Result<()> {
         #[cfg(analyst_host)]
         Cmd::Mandates { action } => return action.run(),
         Cmd::Demo(options) => return options.run(),
+        #[cfg(analyst_host)]
+        Cmd::Mo(options) => return options.run(),
         #[cfg(analyst_host)]
         Cmd::Doctor { json, sandbox } => return crate::doctor::run(json, sandbox),
         Cmd::Maintenance(command) => return command.run(),
@@ -358,6 +363,12 @@ mod tests {
         #[cfg(analyst_host)]
         {
             Analyst::command().debug_assert();
+            assert!(Analyst::try_parse_from(["edgeforager", "mo"]).is_ok());
+            assert!(Analyst::try_parse_from(["edgeforager", "mo", "--still"]).is_ok());
+            assert!(Analyst::try_parse_from(["edgeforager", "mo", "--port", "18920"]).is_ok());
+            assert!(Analyst::try_parse_from(["edgeforager", "mo", "--port", "0"]).is_err());
+            assert!(Analyst::try_parse_from(["edgeforager", "mo", "--demo"]).is_err());
+            assert!(Analyst::try_parse_from(["edgeforager", "demo"]).is_ok());
             for args in [
                 &["setup"][..],
                 &["dashboard"],

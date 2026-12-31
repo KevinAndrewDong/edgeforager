@@ -11,6 +11,39 @@
 
 The dashboard checks local activity while the tab is visible. It respects reduced motion. Enable JavaScript for dashboard controls and automatic updates. The terminal view is available through `./edgeforager dashboard --terminal`.
 
+## Desktop pet
+
+[Watch Mo in the glass cube during a simulated scan](mo-desktop.gif).
+
+Run `edgeforager mo` in a graphical session on the research computer. Once the cube appears, you can close the terminal. Launching Mo leaves the current research settings alone.
+
+Click the cube to replace the status label with the available actions. Click again to return to the status label.
+
+- **Start research** starts your saved watcher. **Pause research** lets the current scan finish and holds future scans. **Resume research** follows your saved working hours. For a new profile, run `edgeforager setup` first.
+- **Open dashboard** opens the local dashboard in your browser and starts the server if needed. The default port is 18895. For a dashboard on a different port, launch Mo with that port, for example `edgeforager mo --port 18920`.
+
+![Mo showing Start research, Pause research and Resume research above the Open dashboard button](mo-controls.png)
+
+Closing Mo leaves research and the dashboard running.
+
+**Install the optional desktop libraries once.** Use the system Python on Ubuntu or Homebrew Python on Apple silicon. If you use a virtual environment, leave it first.
+
+| Desktop | Command |
+| --- | --- |
+| Ubuntu 24.04 | `sudo apt install python3-gi-cairo gir1.2-gtk-3.0 gir1.2-rsvg-2.0` |
+| Apple silicon macOS (experimental) | `brew install python gtk+3 pygobject3 librsvg` |
+
+Use an analyst build that includes this command. From source on Linux, try `cargo run --locked -- mo`. On Mac, [build the analyst](macos.md#install-the-analyst-from-source) and run `./edgeforager mo`.
+
+- **Follow your watcher** as Mo lifts a magnifying glass during research and rests when paused.
+- **Drag the cube** to place it where you want it. It stays there until you drag it again. Your window manager controls transparency and whether Mo stays on top.
+- **Reduce motion** with `--still`. Mo also checks the GTK animation setting at launch.
+- **Quit** with the × that appears on hover, or press Escape with Mo focused. Nothing starts at login.
+
+Mo reads activity locks and research controls once a second under `EDGEFORAGER_HOME` (default `~/.edgeforager`). A watcher waiting between scans shows **Monitoring**. Mo checks for an active systemd timer every 30 seconds. Brief tasks can finish between updates. The dashboard port changes only the browser destination. Research controls always affect the local profile.
+
+The analyst unpacks its embedded viewer and artwork into a temporary directory. The viewer exchanges fixed labels and actions with the analyst over pipes. It displays no prompts, positions or findings and saves no activity history. Opening the dashboard checks its loopback address. Starting research uses the same model and data settings as the dashboard.
+
 ## Terminal setup
 
 Run `edgeforager setup` to meet Mo. In a 256-color or true-color terminal, Mo appears beside the keyboard shortcuts. Set `NO_COLOR=1` for a text greeting. Scripted setup with `--non-interactive` skips the greeting and tips.

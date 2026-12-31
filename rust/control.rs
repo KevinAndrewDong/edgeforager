@@ -150,7 +150,7 @@ pub fn paused() -> Result<bool> {
 
 // The bundled user units target the default profile only. Never start them
 // from a dashboard using a separate EDGEFORAGER_HOME.
-fn scheduled() -> bool {
+pub(crate) fn scheduled() -> bool {
     cfg!(target_os = "linux")
         && env::home_dir().is_some_and(|dir| home() == dir.join(".edgeforager"))
         && Command::new(crate::TIMEOUT)
@@ -168,13 +168,19 @@ fn scheduled() -> bool {
 }
 
 pub fn status() -> Result<Value> {
+    let mut status = local_status()?;
+    status["scheduled"] = json!(scheduled());
+    Ok(status)
+}
+
+// The desktop pet polls frequently. Never spawn systemctl on its refresh path.
+pub(crate) fn local_status() -> Result<Value> {
     Ok(json!({
         "mode": mode()?,
         "hours": hours::status()?,
         "watching": occupied("watch.lock")?,
         "validating": occupied("validation.lock")?,
         "workers": occupied("research-workers.lock")?,
-        "scheduled": scheduled(),
         "configured": home().join("profile.json").is_file(),
     }))
 }
